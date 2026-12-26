@@ -20,7 +20,7 @@ small{display:block;font-size:17px;font-weight:600;color:#ffc21f}
 <script>
 // telefoni: più di 2 punti per punto non si vede e costa caro
 {const r=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');if(matchMedia('(pointer:coarse)').matches&&r&&r.get)Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>Math.min(2,r.get.call(window))})}
-window.BK_V='819997c0';window.BK_PESOS={"madrid": 3202800, "feria": 3242300, "fallas": 6489244, "norte": 6613100, "mancha": 2974188, "barcelona": 1974392, "granada": 2795496, "coches": 19668424, "canarias": 1689616, "pirineos": 2463408};
+window.BK_V='f985524b';window.BK_PESOS={"madrid": 3202800, "feria": 3242300, "fallas": 6489244, "norte": 6613100, "mancha": 2974188, "barcelona": 1974392, "granada": 2795496, "coches": 19668424, "canarias": 1689616, "pirineos": 2463408};
 // i file grossi portano la versione nell'indirizzo: dopo un aggiornamento nessuno resta con metà gioco vecchio
 {const f=window.fetch;window.fetch=(u,o)=>f(typeof u==='string'&&/index\.(pck|wasm)$/.test(u)?u+'?v='+BK_V:u,o)}
 // musica: la suona il browser, fuori dal motore
@@ -34,18 +34,27 @@ window.bk=(()=>{let c,g,s,cur='',q=null,ult={};
  for(const e of ['pointerup','touchend','keydown','mousedown'])addEventListener(e,abre,true);
  document.addEventListener('visibilitychange',()=>{if(c)document.hidden?c.suspend():c.resume()});
  return{musica(n,v){if(n===cur&&s){g.gain.value=v;return}va(n,v)},calla(){cur='';para()},estado:()=>[cur,c&&c.state,!!s]}})();
+// pacchetti (kart, piste): scarica la pagina; 8 s senza ricevere niente = connessione incagliata, si ricomincia
+{const P={};
+ const uno=async(n,p)=>{const k=new AbortController();let t=performance.now();const g=setInterval(()=>{if(performance.now()-t>8000&&!document.hidden)k.abort()},1000);
+  try{const r=await fetch('p_'+n+'.pck?v='+BK_V,{signal:k.signal,cache:p.giri?'reload':'default'});if(!r.ok)throw r.status;
+   const l=r.body.getReader(),z=[];let b=0;for(;;){const{done,value}=await l.read();if(done)break;z.push(value);b+=value.length;t=performance.now();p.q=Math.min(.99,b/(BK_PESOS[n]||b))}
+   const d=new Uint8Array(b);let o=0;for(const x of z){d.set(x,o);o+=x.length}p.d=d;p.q=1;return true}
+  catch(e){console.log('BK si riprova',n,String(e));return false}finally{clearInterval(g)}};
+ bk.baja=async n=>{if(P[n]&&!P[n].preso)return;const p=P[n]={q:0,giri:P[n]?1:0};while(!await uno(n,p)){p.giri++;p.q=0;await new Promise(r=>setTimeout(r,p.giri<2?300:2500))}};
+ bk.parte=n=>P[n]?P[n].q:0;bk.senzaRete=()=>Object.values(P).some(p=>p.q<1&&p.giri>1);bk.prendi=n=>{const p=P[n],d=p&&p.d;if(p){p.d=null;p.preso=1}return d}}
 // telefono: al primo tocco tutto schermo e in orizzontale (dove il browser lo permette)
 if(matchMedia('(pointer:coarse)').matches)addEventListener('touchend',()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})},{passive:true});
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
-<script src="index.js?v=819997c0"></script>
+<script src="index.js?v=f985524b"></script>
 <script>
 (()=>{const t=document.getElementById('t'),b=document.querySelector('#b i'),c=document.getElementById('c');
 const falla=(es,ua)=>{t.innerHTML=es+'<small>'+ua+'</small>';b.parentNode.style.display='none'};
 const falta=Engine.getMissingFeatures({threads:false});
 if(falta.length){falla('Este navegador no puede abrir el juego. Prueba con Chrome o Safari.','цей браузер не підтримується, спробуй Chrome або Safari');return}
 const g2=document.getElementById('g2');new MutationObserver(()=>{g2.innerHTML=t.innerHTML}).observe(t,{childList:true,characterData:true,subtree:true});
-const TOT={"index.pck": 17551796, "index.wasm": 32012415},tot=Object.values(TOT).reduce((a,x)=>a+x,0);
+const TOT={"index.pck": 17551476, "index.wasm": 32012415},tot=Object.values(TOT).reduce((a,x)=>a+x,0);
 bk.quanto=p=>{b.style.width=p+'%';t.innerHTML='Cargando… '+p+' %<small>завантаження</small>'};bk.monta=p=>{b.style.width=p+'%';t.innerHTML='Preparando la carrera… '+p+' %<small>готуємо гонку</small>'};bk.listo=()=>{g2.innerHTML='¡Listo!<small>готово</small>';c.style.opacity=0;setTimeout(()=>c.remove(),400)};
 const e=new Engine({args:[],canvasResizePolicy:2,executable:'index',mainPack:'index.pck',experimentalVK:false,focusCanvas:true,gdextensionLibs:[],fileSizes:TOT,ensureCrossOriginIsolationHeaders:false,godotPoolSize:0,emscriptenPoolSize:0,unloadAfterInit:false});
 e.startGame({onProgress:a=>{const p=Math.min(1,a/tot);b.style.width=p*100+'%';t.firstChild.data='Cargando… '+Math.floor(p*100)+' %'}}).then(()=>{t.innerHTML='Preparando la carrera…<small>готуємо гонку</small>'},x=>{console.error(x);falla('No se ha podido cargar. Recarga la página.','не вдалося завантажити, онови сторінку')});
