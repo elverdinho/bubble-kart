@@ -11,14 +11,16 @@ canvas{display:block;position:fixed;inset:0;outline:none;touch-action:none}
 #c img{width:min(46vw,300px);max-height:44vh;object-fit:contain;margin-bottom:26px}
 #b{width:min(62vw,420px);height:20px;border-radius:10px;background:#b8141a;overflow:hidden;margin-bottom:16px}#b i{display:block;height:100%;width:0;background:#ffc21f;border-radius:10px;transition:width .2s;position:relative;overflow:hidden}#b i:after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff3dfb0 50%,transparent 70%);animation:r 1.3s linear infinite;will-change:transform}@keyframes r{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 small{display:block;font-size:17px;font-weight:600;color:#ffc21f}
-#g{display:none;z-index:5}#g svg{width:92px;margin-bottom:20px}
+#g{display:none;z-index:5}#g2{margin-top:30px;font-size:18px;opacity:.95;min-height:46px}#g svg{width:92px;margin-bottom:34px;animation:gi 2.4s ease-in-out infinite;will-change:transform}@keyframes gi{0%,18%{transform:rotate(-90deg)}48%,82%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (pointer:coarse){#g{display:flex}}
 </style></head><body>
 <canvas id="canvas" tabindex="-1"></canvas>
 <div id="c"><img src="marca.png" alt="Spanish Bubble"><div id="b"><i></i></div><div id="t">Cargando…<small>завантаження</small></div></div>
-<div id="g"><svg viewBox="0 0 92 60" fill="none" stroke="#fff3df" stroke-width="6"><rect x="4" y="4" width="84" height="52" rx="10"/><path d="M76 24v12" stroke-linecap="round"/></svg>Gira el móvil<small>поверни телефон</small></div>
+<div id="g"><svg viewBox="0 0 92 60" fill="none" stroke="#fff3df" stroke-width="6"><rect x="4" y="4" width="84" height="52" rx="10"/><path d="M76 24v12" stroke-linecap="round"/></svg>Gira el móvil<small>поверни телефон</small><div id="g2"></div></div>
 <script>
-window.BK_V='e385b945';window.BK_PESOS={"madrid": 3202800, "feria": 3242300, "fallas": 6489244, "norte": 6613100, "mancha": 2974188, "barcelona": 1974392, "granada": 2795496, "coches": 19668424, "canarias": 1689616, "pirineos": 2463408};
+// telefoni: più di 2 punti per punto non si vede e costa caro
+{const r=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');if(matchMedia('(pointer:coarse)').matches&&r&&r.get)Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>Math.min(2,r.get.call(window))})}
+window.BK_V='819997c0';window.BK_PESOS={"madrid": 3202800, "feria": 3242300, "fallas": 6489244, "norte": 6613100, "mancha": 2974188, "barcelona": 1974392, "granada": 2795496, "coches": 19668424, "canarias": 1689616, "pirineos": 2463408};
 // i file grossi portano la versione nell'indirizzo: dopo un aggiornamento nessuno resta con metà gioco vecchio
 {const f=window.fetch;window.fetch=(u,o)=>f(typeof u==='string'&&/index\.(pck|wasm)$/.test(u)?u+'?v='+BK_V:u,o)}
 // musica: la suona il browser, fuori dal motore
@@ -36,14 +38,15 @@ window.bk=(()=>{let c,g,s,cur='',q=null,ult={};
 if(matchMedia('(pointer:coarse)').matches)addEventListener('touchend',()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})},{passive:true});
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
-<script src="index.js?v=e385b945"></script>
+<script src="index.js?v=819997c0"></script>
 <script>
 (()=>{const t=document.getElementById('t'),b=document.querySelector('#b i'),c=document.getElementById('c');
 const falla=(es,ua)=>{t.innerHTML=es+'<small>'+ua+'</small>';b.parentNode.style.display='none'};
 const falta=Engine.getMissingFeatures({threads:false});
 if(falta.length){falla('Este navegador no puede abrir el juego. Prueba con Chrome o Safari.','цей браузер не підтримується, спробуй Chrome або Safari');return}
-const TOT={"index.pck": 17548436, "index.wasm": 32012415},tot=Object.values(TOT).reduce((a,x)=>a+x,0);
-bk.quanto=p=>{b.style.width=p+'%';t.innerHTML='Cargando… '+p+' %<small>завантаження</small>'};bk.listo=()=>{c.style.opacity=0;setTimeout(()=>c.remove(),400)};
+const g2=document.getElementById('g2');new MutationObserver(()=>{g2.innerHTML=t.innerHTML}).observe(t,{childList:true,characterData:true,subtree:true});
+const TOT={"index.pck": 17551796, "index.wasm": 32012415},tot=Object.values(TOT).reduce((a,x)=>a+x,0);
+bk.quanto=p=>{b.style.width=p+'%';t.innerHTML='Cargando… '+p+' %<small>завантаження</small>'};bk.monta=p=>{b.style.width=p+'%';t.innerHTML='Preparando la carrera… '+p+' %<small>готуємо гонку</small>'};bk.listo=()=>{g2.innerHTML='¡Listo!<small>готово</small>';c.style.opacity=0;setTimeout(()=>c.remove(),400)};
 const e=new Engine({args:[],canvasResizePolicy:2,executable:'index',mainPack:'index.pck',experimentalVK:false,focusCanvas:true,gdextensionLibs:[],fileSizes:TOT,ensureCrossOriginIsolationHeaders:false,godotPoolSize:0,emscriptenPoolSize:0,unloadAfterInit:false});
 e.startGame({onProgress:a=>{const p=Math.min(1,a/tot);b.style.width=p*100+'%';t.firstChild.data='Cargando… '+Math.floor(p*100)+' %'}}).then(()=>{t.innerHTML='Preparando la carrera…<small>готуємо гонку</small>'},x=>{console.error(x);falla('No se ha podido cargar. Recarga la página.','не вдалося завантажити, онови сторінку')});
 })();
